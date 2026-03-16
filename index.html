@@ -1,0 +1,1772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Microfiche DMS - Property Records Management</title>
+    <!-- Material UI Icons -->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        /* Login Page Styles */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .login-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            display: flex;
+            max-width: 1000px;
+            width: 100%;
+            overflow: hidden;
+            animation: slideUp 0.5s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .login-left {
+            flex: 1;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 40px;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .login-left h1 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .login-left p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .feature-list {
+            list-style: none;
+        }
+
+        .feature-list li {
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .feature-list .material-icons {
+            font-size: 24px;
+        }
+
+        .login-right {
+            flex: 1;
+            padding: 40px;
+            background: white;
+        }
+
+        .login-right h2 {
+            font-size: 2rem;
+            margin-bottom: 30px;
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #555;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            border-color: #667eea;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            margin-top: 20px;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .demo-credentials {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            font-size: 0.9rem;
+        }
+
+        .demo-credentials p {
+            margin: 5px 0;
+            color: #666;
+        }
+
+        .demo-credentials strong {
+            color: #667eea;
+        }
+
+        /* Dashboard Styles */
+        .dashboard-container {
+            display: none;
+            min-height: 100vh;
+            background: #f5f7fa;
+        }
+
+        .dashboard-container.active {
+            display: block;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 280px;
+            background: white;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+            padding: 30px 20px;
+            overflow-y: auto;
+            transition: all 0.3s;
+        }
+
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .sidebar-header .material-icons {
+            font-size: 32px;
+            color: #667eea;
+        }
+
+        .sidebar-header h2 {
+            font-size: 1.5rem;
+            color: #333;
+        }
+
+        .sidebar-header span {
+            color: #667eea;
+            font-weight: 700;
+        }
+
+        .nav-menu {
+            list-style: none;
+        }
+
+        .nav-item {
+            margin-bottom: 10px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 15px;
+            color: #666;
+            text-decoration: none;
+            border-radius: 10px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .nav-link .material-icons {
+            font-size: 24px;
+        }
+
+        .user-info {
+            position: absolute;
+            bottom: 30px;
+            left: 20px;
+            right: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 1.2rem;
+        }
+
+        .user-details h4 {
+            font-size: 1rem;
+            margin-bottom: 5px;
+        }
+
+        .user-details p {
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        .logout-btn {
+            margin-left: auto;
+            cursor: pointer;
+            color: #dc3545;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 280px;
+            padding: 30px;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: transform 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-info h3 {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-info .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+        }
+
+        .stat-icon.blue {
+            background: rgba(102, 126, 234, 0.1);
+            color: #667eea;
+        }
+
+        .stat-icon.green {
+            background: rgba(40, 167, 69, 0.1);
+            color: #28a745;
+        }
+
+        .stat-icon.orange {
+            background: rgba(255, 193, 7, 0.1);
+            color: #ffc107;
+        }
+
+        .stat-icon.purple {
+            background: rgba(118, 75, 162, 0.1);
+            color: #764ba2;
+        }
+
+        /* Charts Container */
+        .charts-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .chart-card h3 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        /* Upload Area */
+        .upload-area {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            text-align: center;
+            border: 3px dashed #ccc;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 30px;
+        }
+
+        .upload-area:hover {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        .upload-area .material-icons {
+            font-size: 60px;
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .upload-area h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .upload-area p {
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .file-list {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .file-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .file-item:last-child {
+            border-bottom: none;
+        }
+
+        .file-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .file-info .material-icons {
+            font-size: 24px;
+            color: #667eea;
+        }
+
+        .progress-bar {
+            width: 200px;
+            height: 8px;
+            background: #f0f0f0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s;
+        }
+
+        /* Documents Grid */
+        .documents-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .document-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s;
+        }
+
+        .document-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .document-preview {
+            height: 200px;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+
+        .document-preview::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(to bottom, transparent 50%, rgba(0, 0, 0, 0.5));
+        }
+
+        .document-info {
+            padding: 20px;
+        }
+
+        .document-info h4 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .document-meta {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .document-meta span {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-completed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-processing {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        /* Search Bar */
+        .search-bar {
+            background: white;
+            border-radius: 10px;
+            padding: 5px 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .search-bar .material-icons {
+            color: #666;
+        }
+
+        .search-bar input {
+            flex: 1;
+            padding: 12px 0;
+            border: none;
+            outline: none;
+            font-size: 1rem;
+        }
+
+        .search-filters {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-chip {
+            padding: 8px 15px;
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+        }
+
+        .filter-chip.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        /* Audit Log Table */
+        .audit-table {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .audit-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 2fr 1fr;
+            padding: 15px 20px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .audit-row.header {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #666;
+        }
+
+        /* AI Images */
+        .ai-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .document-preview {
+            background-size: cover;
+            background-position: center;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .login-card {
+                flex-direction: column;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .charts-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Toast Notifications */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 1000;
+            animation: slideIn 0.3s ease;
+        }
+
+        .toast.success {
+            border-left: 4px solid #28a745;
+        }
+
+        .toast.error {
+            border-left: 4px solid #dc3545;
+        }
+
+        .toast.info {
+            border-left: 4px solid #667eea;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-close {
+            cursor: pointer;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Page -->
+    <div class="login-container" id="loginPage">
+        <div class="login-card">
+            <div class="login-left">
+                <h1>Microfiche DMS</h1>
+                <p>Enterprise-grade document management system for property records. Manage 100,000+ microfiche documents with AI-powered OCR and search.</p>
+                <ul class="feature-list">
+                    <li>
+                        <span class="material-icons">auto_awesome</span>
+                        <span>AI-powered OCR on identifier pages</span>
+                    </li>
+                    <li>
+                        <span class="material-icons">search</span>
+                        <span>Advanced full-text search with Elasticsearch</span>
+                    </li>
+                    <li>
+                        <span class="material-icons">security</span>
+                        <span>Active Directory integration & role-based access</span>
+                    </li>
+                    <li>
+                        <span class="material-icons">picture_as_pdf</span>
+                        <span>Automatic PDF splitting & page detection</span>
+                    </li>
+                </ul>
+            </div>
+            <div class="login-right">
+                <h2>Welcome Back</h2>
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label>Username</label>
+                        <input type="text" id="username" value="admin" placeholder="Enter your username">
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="password" value="Admin123!" placeholder="Enter your password">
+                    </div>
+                    <div class="form-group">
+                        <label>Login Type</label>
+                        <select id="loginType">
+                            <option value="local">Local Database</option>
+                            <option value="ad">Active Directory (Simulated)</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="login-btn">
+                        <span class="material-icons" style="vertical-align: middle; margin-right: 8px;">login</span>
+                        Sign In
+                    </button>
+                </form>
+                <div class="demo-credentials">
+                    <p><strong>Demo Credentials:</strong></p>
+                    <p>👤 Admin: admin / Admin123!</p>
+                    <p>👤 Staff: staff / Staff123!</p>
+                    <p>👤 Viewer: viewer / Viewer123!</p>
+                    <p style="margin-top: 10px; color: #667eea;">🔒 AD Simulation: john.doe / Password123!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div class="dashboard-container" id="dashboard">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <span class="material-icons">description</span>
+                <h2>Microfiche<span>DMS</span></h2>
+            </div>
+            
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a class="nav-link active" data-page="dashboard">
+                        <span class="material-icons">dashboard</span>
+                        Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-page="upload">
+                        <span class="material-icons">cloud_upload</span>
+                        Upload Documents
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-page="documents">
+                        <span class="material-icons">folder</span>
+                        Documents
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-page="search">
+                        <span class="material-icons">search</span>
+                        Advanced Search
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-page="audit">
+                        <span class="material-icons">history</span>
+                        Audit Logs
+                    </a>
+                </li>
+                <li class="nav-item" id="adminMenu" style="display: none;">
+                    <a class="nav-link" data-page="admin">
+                        <span class="material-icons">admin_panel_settings</span>
+                        User Management
+                    </a>
+                </li>
+            </ul>
+
+            <div class="user-info">
+                <div class="user-avatar" id="userAvatar">A</div>
+                <div class="user-details">
+                    <h4 id="userName">Admin User</h4>
+                    <p id="userRole">Administrator</p>
+                </div>
+                <span class="material-icons logout-btn" id="logoutBtn">logout</span>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Dashboard Page -->
+            <div class="page active" id="page-dashboard">
+                <h1 style="margin-bottom: 30px;">Dashboard</h1>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <h3>Total Documents</h3>
+                            <div class="stat-number">124,567</div>
+                        </div>
+                        <div class="stat-icon blue">
+                            <span class="material-icons">description</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <h3>Total Pages</h3>
+                            <div class="stat-number">2.4M</div>
+                        </div>
+                        <div class="stat-icon green">
+                            <span class="material-icons">photo</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <h3>Processing</h3>
+                            <div class="stat-number">1,234</div>
+                        </div>
+                        <div class="stat-icon orange">
+                            <span class="material-icons">sync</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <h3>Users</h3>
+                            <div class="stat-number">42</div>
+                        </div>
+                        <div class="stat-icon purple">
+                            <span class="material-icons">people</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="charts-container">
+                    <div class="chart-card">
+                        <h3>Document Uploads (Last 30 Days)</h3>
+                        <canvas id="uploadsChart" style="width: 100%; height: 300px;"></canvas>
+                    </div>
+                    
+                    <div class="chart-card">
+                        <h3>Document Status Distribution</h3>
+                        <canvas id="statusChart" style="width: 100%; height: 300px;"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-card" style="margin-top: 25px;">
+                    <h3>Recent Uploads</h3>
+                    <div class="documents-grid">
+                        <div class="document-card">
+                            <div class="document-preview" style="background-image: url('https://images.unsplash.com/photo-1586959147878-c4d8f5f6b5b5?w=400&q=80');"></div>
+                            <div class="document-info">
+                                <h4>Property Record #12345</h4>
+                                <div class="document-meta">
+                                    <span><span class="material-icons">calendar_today</span> 2024-01-15</span>
+                                    <span><span class="material-icons">person</span> John Doe</span>
+                                </div>
+                                <span class="status-badge status-completed">Completed</span>
+                            </div>
+                        </div>
+                        
+                        <div class="document-card">
+                            <div class="document-preview" style="background-image: url('https://images.unsplash.com/photo-1586959147878-c4d8f5f6b5b6?w=400&q=80');"></div>
+                            <div class="document-info">
+                                <h4>Deed of Trust #67890</h4>
+                                <div class="document-meta">
+                                    <span><span class="material-icons">calendar_today</span> 2024-01-14</span>
+                                    <span><span class="material-icons">person</span> Jane Smith</span>
+                                </div>
+                                <span class="status-badge status-processing">Processing</span>
+                            </div>
+                        </div>
+                        
+                        <div class="document-card">
+                            <div class="document-preview" style="background-image: url('https://images.unsplash.com/photo-1586959147878-c4d8f5f6b5b7?w=400&q=80');"></div>
+                            <div class="document-info">
+                                <h4>Title Search #54321</h4>
+                                <div class="document-meta">
+                                    <span><span class="material-icons">calendar_today</span> 2024-01-13</span>
+                                    <span><span class="material-icons">person</span> Bob Wilson</span>
+                                </div>
+                                <span class="status-badge status-completed">Completed</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Upload Page -->
+            <div class="page" id="page-upload">
+                <h1 style="margin-bottom: 30px;">Upload Documents</h1>
+                
+                <div class="upload-area" id="dropzone">
+                    <span class="material-icons">cloud_upload</span>
+                    <h3>Drag & Drop PDF Files Here</h3>
+                    <p>or click to browse</p>
+                    <p style="font-size: 0.9rem; color: #999;">Maximum file size: 10MB | Maximum pages: 50</p>
+                    <input type="file" id="fileInput" multiple accept=".pdf" style="display: none;">
+                </div>
+
+                <div class="file-list">
+                    <h3 style="margin-bottom: 20px;">Upload Queue</h3>
+                    <div id="uploadQueue">
+                        <div class="file-item">
+                            <div class="file-info">
+                                <span class="material-icons">picture_as_pdf</span>
+                                <div>
+                                    <div>property_record_12345.pdf</div>
+                                    <small>4.2 MB • 35 pages</small>
+                                </div>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 100%;"></div>
+                            </div>
+                            <span class="material-icons" style="color: #28a745;">check_circle</span>
+                        </div>
+                        
+                        <div class="file-item">
+                            <div class="file-info">
+                                <span class="material-icons">picture_as_pdf</span>
+                                <div>
+                                    <div>deed_of_trust_67890.pdf</div>
+                                    <small>3.8 MB • 28 pages</small>
+                                </div>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 60%;"></div>
+                            </div>
+                            <span class="material-icons" style="color: #ffc107;">hourglass_empty</span>
+                        </div>
+                        
+                        <div class="file-item">
+                            <div class="file-info">
+                                <span class="material-icons">picture_as_pdf</span>
+                                <div>
+                                    <div>title_search_54321.pdf</div>
+                                    <small>5.1 MB • 42 pages</small>
+                                </div>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 30%;"></div>
+                            </div>
+                            <span class="material-icons" style="color: #ffc107;">hourglass_empty</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Documents Page -->
+            <div class="page" id="page-documents">
+                <h1 style="margin-bottom: 30px;">Documents</h1>
+                
+                <div class="search-bar">
+                    <span class="material-icons">search</span>
+                    <input type="text" placeholder="Search documents by name, uploader, or date...">
+                    <span class="material-icons">filter_list</span>
+                </div>
+                
+                <div class="search-filters">
+                    <span class="filter-chip active">All</span>
+                    <span class="filter-chip">Completed</span>
+                    <span class="filter-chip">Processing</span>
+                    <span class="filter-chip">Pending</span>
+                    <span class="filter-chip">Last 7 days</span>
+                    <span class="filter-chip">Last 30 days</span>
+                </div>
+                
+                <div class="documents-grid">
+                    <div class="document-card">
+                        <div class="document-preview" style="background-image: url('https://images.unsplash.com/photo-1586959147878-c4d8f5f6b5b8?w=400&q=80');"></div>
+                        <div class="document-info">
+                            <h4>Property Record #12345</h4>
+                            <div class="document-meta">
+                                <span><span class="material-icons">calendar_today</span> 2024-01-15</span>
+                                <span><span class="material-icons">person</span> John Doe</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <span class="status-badge status-completed">Completed</span>
+                                <span style="color: #667eea; cursor: pointer;">View →</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="document-card">
+                        <div class="document-preview" style="background-image: url('https://images.unsplash.com/photo-1586959147878-c4d8f5f6b5b9?w=400&q=80');"></div>
+                        <div class="document-info">
+                            <h4>Deed of Trust #67890</h4>
+                            <div class="document-meta">
+                                <span><span class="material-icons">calendar_today</span> 2024-01-14</span>
+                                <span><span class="material-icons">person</span> Jane Smith</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <span class="status-badge status-processing">Processing</span>
+                                <span style="color: #667eea; cursor: pointer;">View →</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="document-card">
+                        <div class="document-preview" style="background-image: url('https://images.unsplash.com/photo-1586959147878-c4d8f5f6b5c0?w=400&q=80');"></div>
+                        <div class="document-info">
+                            <h4>Title Search #54321</h4>
+                            <div class="document-meta">
+                                <span><span class="material-icons">calendar_today</span> 2024-01-13</span>
+                                <span><span class="material-icons">person</span> Bob Wilson</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <span class="status-badge status-completed">Completed</span>
+                                <span style="color: #667eea; cursor: pointer;">View →</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="document-card">
+                        <div class="document-preview" style="background-image: url('https://images.unsplash.com/photo-1586959147878-c4d8f5f6b5c1?w=400&q=80');"></div>
+                        <div class="document-info">
+                            <h4>Mortgage Document #98765</h4>
+                            <div class="document-meta">
+                                <span><span class="material-icons">calendar_today</span> 2024-01-12</span>
+                                <span><span class="material-icons">person</span> Alice Brown</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <span class="status-badge status-completed">Completed</span>
+                                <span style="color: #667eea; cursor: pointer;">View →</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="document-card">
+                        <div class="document-preview" style="background-image: url('https://images.unsplash.com/photo-1586959147878-c4d8f5f6b5c2?w=400&q=80');"></div>
+                        <div class="document-info">
+                            <h4>Property Assessment #45678</h4>
+                            <div class="document-meta">
+                                <span><span class="material-icons">calendar_today</span> 2024-01-11</span>
+                                <span><span class="material-icons">person</span> Charlie Davis</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <span class="status-badge status-processing">Processing</span>
+                                <span style="color: #667eea; cursor: pointer;">View →</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="document-card">
+                        <div class="document-preview" style="background-image: url('https://images.unsplash.com/photo-1586959147878-c4d8f5f6b5c3?w=400&q=80');"></div>
+                        <div class="document-info">
+                            <h4>Land Title #34567</h4>
+                            <div class="document-meta">
+                                <span><span class="material-icons">calendar_today</span> 2024-01-10</span>
+                                <span><span class="material-icons">person</span> Eve White</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <span class="status-badge status-completed">Completed</span>
+                                <span style="color: #667eea; cursor: pointer;">View →</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="display: flex; justify-content: center; margin-top: 30px;">
+                    <div style="display: flex; gap: 10px;">
+                        <span class="material-icons" style="cursor: pointer;">chevron_left</span>
+                        <span style="padding: 8px 12px; background: #667eea; color: white; border-radius: 5px;">1</span>
+                        <span style="padding: 8px 12px; cursor: pointer;">2</span>
+                        <span style="padding: 8px 12px; cursor: pointer;">3</span>
+                        <span style="padding: 8px 12px; cursor: pointer;">4</span>
+                        <span style="padding: 8px 12px; cursor: pointer;">5</span>
+                        <span class="material-icons" style="cursor: pointer;">chevron_right</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Search Page -->
+            <div class="page" id="page-search">
+                <h1 style="margin-bottom: 30px;">Advanced Search</h1>
+                
+                <div class="chart-card">
+                    <div style="display: flex; gap: 20px; margin-bottom: 20px;">
+                        <div class="form-group" style="flex: 2;">
+                            <label>Search Type</label>
+                            <select>
+                                <option>Pages (by Folio/OCR)</option>
+                                <option>Documents (by Metadata)</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="flex: 3;">
+                            <label>Search Query</label>
+                            <input type="text" placeholder="Enter folio number, text, or document name...">
+                        </div>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px;">
+                        <div class="form-group">
+                            <label>Folio Number</label>
+                            <input type="text" placeholder="e.g., F12345">
+                        </div>
+                        <div class="form-group">
+                            <label>Folio Range</label>
+                            <input type="text" placeholder="e.g., 1000-2000">
+                        </div>
+                        <div class="form-group">
+                            <label>Start Date</label>
+                            <input type="date">
+                        </div>
+                        <div class="form-group">
+                            <label>End Date</label>
+                            <input type="date">
+                        </div>
+                    </div>
+                    
+                    <button class="login-btn" style="width: auto; padding: 12px 30px;">
+                        <span class="material-icons" style="vertical-align: middle; margin-right: 8px;">search</span>
+                        Search
+                    </button>
+                </div>
+                
+                <div style="margin-top: 30px;">
+                    <h3 style="margin-bottom: 20px;">Search Results (12 found)</h3>
+                    
+                    <div class="audit-table">
+                        <div class="audit-row header">
+                            <div>Document</div>
+                            <div>Page</div>
+                            <div>Folio</div>
+                            <div>OCR Text Preview</div>
+                            <div>Actions</div>
+                        </div>
+                        
+                        <div class="audit-row">
+                            <div>Property Record #12345</div>
+                            <div>12</div>
+                            <div><strong>F12345</strong></div>
+                            <div style="color: #666;">...folio range 12345-12350 property description...</div>
+                            <div><span class="material-icons" style="color: #667eea; cursor: pointer;">visibility</span></div>
+                        </div>
+                        
+                        <div class="audit-row">
+                            <div>Deed of Trust #67890</div>
+                            <div>24</div>
+                            <div><strong>F67890</strong></div>
+                            <div style="color: #666;">...folio number F67890 legal description lot 42...</div>
+                            <div><span class="material-icons" style="color: #667eea; cursor: pointer;">visibility</span></div>
+                        </div>
+                        
+                        <div class="audit-row">
+                            <div>Title Search #54321</div>
+                            <div>8</div>
+                            <div><strong>F54321</strong></div>
+                            <div style="color: #666;">...identifier page folio range 54321-54330...</div>
+                            <div><span class="material-icons" style="color: #667eea; cursor: pointer;">visibility</span></div>
+                        </div>
+                        
+                        <div class="audit-row">
+                            <div>Mortgage Document #98765</div>
+                            <div>31</div>
+                            <div><strong>F98765</strong></div>
+                            <div style="color: #666;">...folio F98765 property tax assessment...</div>
+                            <div><span class="material-icons" style="color: #667eea; cursor: pointer;">visibility</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Audit Logs Page -->
+            <div class="page" id="page-audit">
+                <h1 style="margin-bottom: 30px;">Audit Logs</h1>
+                
+                <div class="search-bar" style="margin-bottom: 20px;">
+                    <span class="material-icons">search</span>
+                    <input type="text" placeholder="Search audit logs...">
+                    <span class="material-icons">filter_list</span>
+                </div>
+                
+                <div class="audit-table">
+                    <div class="audit-row header">
+                        <div>Timestamp</div>
+                        <div>User</div>
+                        <div>Action</div>
+                        <div>Entity</div>
+                        <div>Details</div>
+                    </div>
+                    
+                    <div class="audit-row">
+                        <div>2024-01-15 14:23:45</div>
+                        <div>john.doe</div>
+                        <div><span class="status-badge status-completed">UPLOAD</span></div>
+                        <div>DOCUMENT #12345</div>
+                        <div>Uploaded property_record_12345.pdf (35 pages)</div>
+                    </div>
+                    
+                    <div class="audit-row">
+                        <div>2024-01-15 13:15:22</div>
+                        <div>jane.smith</div>
+                        <div><span class="status-badge status-processing">SEARCH</span></div>
+                        <div>FOLIO F67890</div>
+                        <div>Searched for folio range 67890-67900</div>
+                    </div>
+                    
+                    <div class="audit-row">
+                        <div>2024-01-15 11:47:33</div>
+                        <div>bob.wilson</div>
+                        <div><span class="status-badge status-completed">EDIT</span></div>
+                        <div>PAGE #54321</div>
+                        <div>Manually assigned folio F54321</div>
+                    </div>
+                    
+                    <div class="audit-row">
+                        <div>2024-01-15 10:02:18</div>
+                        <div>admin</div>
+                        <div><span class="status-badge">LOGIN</span></div>
+                        <div>USER</div>
+                        <div>Login from 192.168.1.100 (AD)</div>
+                    </div>
+                    
+                    <div class="audit-row">
+                        <div>2024-01-15 09:34:56</div>
+                        <div>alice.brown</div>
+                        <div><span class="status-badge status-processing">OCR</span></div>
+                        <div>PAGE #98765</div>
+                        <div>OCR completed - extracted folio F98765</div>
+                    </div>
+                    
+                    <div class="audit-row">
+                        <div>2024-01-14 23:15:44</div>
+                        <div>system</div>
+                        <div><span class="status-badge status-processing">PROCESS</span></div>
+                        <div>DOCUMENT #45678</div>
+                        <div>PDF split into 42 pages, 3 identifiers found</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- User Management Page (Admin Only) -->
+            <div class="page" id="page-admin">
+                <h1 style="margin-bottom: 30px;">User Management</h1>
+                
+                <div style="display: flex; justify-content: space-between; margin-bottom: 20px;">
+                    <button class="login-btn" style="width: auto; padding: 10px 20px;" id="addUserBtn">
+                        <span class="material-icons" style="vertical-align: middle; margin-right: 8px;">add</span>
+                        Add User
+                    </button>
+                </div>
+                
+                <div class="audit-table">
+                    <div class="audit-row header">
+                        <div>Username</div>
+                        <div>Name</div>
+                        <div>Email</div>
+                        <div>Role</div>
+                        <div>Status</div>
+                        <div>Last Login</div>
+                        <div>Actions</div>
+                    </div>
+                    
+                    <div class="audit-row">
+                        <div>admin</div>
+                        <div>Admin User</div>
+                        <div>admin@microfiche.local</div>
+                        <div><span class="status-badge status-completed">Admin</span></div>
+                        <div><span class="status-badge status-completed">Active</span></div>
+                        <div>2024-01-15 10:02</div>
+                        <div>
+                            <span class="material-icons" style="color: #667eea; cursor: pointer; margin-right: 10px;">edit</span>
+                            <span class="material-icons" style="color: #dc3545; cursor: pointer;">delete</span>
+                        </div>
+                    </div>
+                    
+                    <div class="audit-row">
+                        <div>john.doe</div>
+                        <div>John Doe</div>
+                        <div>john.doe@company.local</div>
+                        <div><span class="status-badge status-processing">Staff</span></div>
+                        <div><span class="status-badge status-completed">Active</span></div>
+                        <div>2024-01-15 14:23</div>
+                        <div>
+                            <span class="material-icons" style="color: #667eea; cursor: pointer; margin-right: 10px;">edit</span>
+                            <span class="material-icons" style="color: #dc3545; cursor: pointer;">delete</span>
+                        </div>
+                    </div>
+                    
+                    <div class="audit-row">
+                        <div>jane.smith</div>
+                        <div>Jane Smith</div>
+                        <div>jane.smith@company.local</div>
+                        <div><span class="status-badge status-completed">Viewer</span></div>
+                        <div><span class="status-badge status-completed">Active</span></div>
+                        <div>2024-01-15 13:15</div>
+                        <div>
+                            <span class="material-icons" style="color: #667eea; cursor: pointer; margin-right: 10px;">edit</span>
+                            <span class="material-icons" style="color: #dc3545; cursor: pointer;">delete</span>
+                        </div>
+                    </div>
+                    
+                    <div class="audit-row">
+                        <div>bob.wilson</div>
+                        <div>Bob Wilson</div>
+                        <div>bob.wilson@company.local</div>
+                        <div><span class="status-badge status-processing">Staff</span></div>
+                        <div><span class="status-badge status-completed">Active</span></div>
+                        <div>2024-01-15 11:47</div>
+                        <div>
+                            <span class="material-icons" style="color: #667eea; cursor: pointer; margin-right: 10px;">edit</span>
+                            <span class="material-icons" style="color: #dc3545; cursor: pointer;">delete</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add User Modal -->
+    <div class="modal" id="userModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add New User</h2>
+                <span class="material-icons modal-close" id="closeModal">close</span>
+            </div>
+            
+            <form id="addUserForm">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" placeholder="Enter username">
+                </div>
+                
+                <div class="form-group">
+                    <label>First Name</label>
+                    <input type="text" placeholder="Enter first name">
+                </div>
+                
+                <div class="form-group">
+                    <label>Last Name</label>
+                    <input type="text" placeholder="Enter last name">
+                </div>
+                
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" placeholder="Enter email">
+                </div>
+                
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" placeholder="Enter password">
+                </div>
+                
+                <div class="form-group">
+                    <label>Role</label>
+                    <select>
+                        <option>Admin</option>
+                        <option>Staff</option>
+                        <option>Viewer</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="login-btn">Create User</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Chart Initialization
+        document.addEventListener('DOMContentLoaded', function() {
+            // Uploads Chart
+            const uploadsCtx = document.getElementById('uploadsChart')?.getContext('2d');
+            if (uploadsCtx) {
+                new Chart(uploadsCtx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Jan 1', 'Jan 5', 'Jan 10', 'Jan 15', 'Jan 20', 'Jan 25', 'Jan 30'],
+                        datasets: [{
+                            label: 'Uploads',
+                            data: [65, 85, 120, 90, 150, 110, 140],
+                            borderColor: '#667eea',
+                            backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: {
+                                    display: true,
+                                    color: 'rgba(0, 0, 0, 0.05)'
+                                }
+                            },
+                            x: {
+                                grid: {
+                                    display: false
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Status Chart
+            const statusCtx = document.getElementById('statusChart')?.getContext('2d');
+            if (statusCtx) {
+                new Chart(statusCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Completed', 'Processing', 'Pending'],
+                        datasets: [{
+                            data: [98765, 1234, 5678],
+                            backgroundColor: ['#28a745', '#ffc107', '#dc3545'],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom'
+                            }
+                        }
+                    }
+                });
+            }
+        });
+
+        // Login Form Handler
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const loginType = document.getElementById('loginType').value;
+            
+            // Simulate login
+            if ((username === 'admin' && password === 'Admin123!') ||
+                (username === 'staff' && password === 'Staff123!') ||
+                (username === 'viewer' && password === 'Viewer123!') ||
+                (username === 'john.doe' && password === 'Password123!')) {
+                
+                // Set user info
+                const userAvatar = document.getElementById('userAvatar');
+                const userName = document.getElementById('userName');
+                const userRole = document.getElementById('userRole');
+                
+                if (username === 'admin') {
+                    userAvatar.textContent = 'A';
+                    userName.textContent = 'Admin User';
+                    userRole.textContent = 'Administrator';
+                    document.getElementById('adminMenu').style.display = 'block';
+                } else if (username === 'staff') {
+                    userAvatar.textContent = 'J';
+                    userName.textContent = 'John Staff';
+                    userRole.textContent = 'Staff';
+                    document.getElementById('adminMenu').style.display = 'none';
+                } else if (username === 'viewer') {
+                    userAvatar.textContent = 'J';
+                    userName.textContent = 'Jane Viewer';
+                    userRole.textContent = 'Viewer';
+                    document.getElementById('adminMenu').style.display = 'none';
+                } else {
+                    userAvatar.textContent = 'J';
+                    userName.textContent = 'John Doe';
+                    userRole.textContent = 'Staff (AD)';
+                    document.getElementById('adminMenu').style.display = 'none';
+                }
+                
+                // Show dashboard
+                document.getElementById('loginPage').style.display = 'none';
+                document.getElementById('dashboard').classList.add('active');
+                
+                // Show success toast
+                showToast('Login successful! Welcome to Microfiche DMS', 'success');
+            } else {
+                showToast('Invalid credentials. Please try again.', 'error');
+            }
+        });
+
+        // Logout Handler
+        document.getElementById('logoutBtn').addEventListener('click', function() {
+            document.getElementById('dashboard').classList.remove('active');
+            document.getElementById('loginPage').style.display = 'flex';
+            showToast('Logged out successfully', 'info');
+        });
+
+        // Navigation
+        const navLinks = document.querySelectorAll('.nav-link');
+        navLinks.forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                // Remove active class from all links and pages
+                navLinks.forEach(l => l.classList.remove('active'));
+                document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+                
+                // Add active class to clicked link
+                this.classList.add('active');
+                
+                // Show corresponding page
+                const pageId = this.getAttribute('data-page');
+                document.getElementById(`page-${pageId}`).classList.add('active');
+            });
+        });
+
+        // Upload Dropzone
+        const dropzone = document.getElementById('dropzone');
+        const fileInput = document.getElementById('fileInput');
+
+        dropzone.addEventListener('click', () => fileInput.click());
+        
+        dropzone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropzone.style.borderColor = '#667eea';
+            dropzone.style.background = 'rgba(102, 126, 234, 0.05)';
+        });
+
+        dropzone.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            dropzone.style.borderColor = '#ccc';
+            dropzone.style.background = 'white';
+        });
+
+        dropzone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropzone.style.borderColor = '#ccc';
+            dropzone.style.background = 'white';
+            
+            const files = e.dataTransfer.files;
+            handleFiles(files);
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            handleFiles(e.target.files);
+        });
+
+        function handleFiles(files) {
+            const queue = document.getElementById('uploadQueue');
+            
+            Array.from(files).forEach(file => {
+                if (file.type === 'application/pdf') {
+                    const fileItem = document.createElement('div');
+                    fileItem.className = 'file-item';
+                    fileItem.innerHTML = `
+                        <div class="file-info">
+                            <span class="material-icons">picture_as_pdf</span>
+                            <div>
+                                <div>${file.name}</div>
+                                <small>${(file.size / (1024 * 1024)).toFixed(2)} MB • ${Math.floor(Math.random() * 50 + 10)} pages</small>
+                            </div>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 0%;"></div>
+                        </div>
+                        <span class="material-icons" style="color: #ffc107;">hourglass_empty</span>
+                    `;
+                    
+                    queue.insertBefore(fileItem, queue.firstChild);
+                    
+                    // Simulate upload progress
+                    let progress = 0;
+                    const interval = setInterval(() => {
+                        progress += 10;
+                        fileItem.querySelector('.progress-fill').style.width = progress + '%';
+                        
+                        if (progress >= 100) {
+                            clearInterval(interval);
+                            fileItem.querySelector('.material-icons:last-child').style.color = '#28a745';
+                            fileItem.querySelector('.material-icons:last-child').textContent = 'check_circle';
+                            showToast(`Uploaded: ${file.name}`, 'success');
+                        }
+                    }, 500);
+                }
+            });
+            
+            showToast(`Added ${files.length} file(s) to upload queue`, 'info');
+        }
+
+        // Filter Chips
+        const filterChips = document.querySelectorAll('.filter-chip');
+        filterChips.forEach(chip => {
+            chip.addEventListener('click', function() {
+                filterChips.forEach(c => c.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // Modal Handlers
+        const modal = document.getElementById('userModal');
+        const addUserBtn = document.getElementById('addUserBtn');
+        const closeModal = document.getElementById('closeModal');
+
+        if (addUserBtn) {
+            addUserBtn.addEventListener('click', () => {
+                modal.classList.add('active');
+            });
+        }
+
+        closeModal.addEventListener('click', () => {
+            modal.classList.remove('active');
+        });
+
+        window.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                modal.classList.remove('active');
+            }
+        });
+
+        // Toast Notification System
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `
+                <span class="material-icons">${type === 'success' ? 'check_circle' : type === 'error' ? 'error' : 'info'}</span>
+                <span>${message}</span>
+            `;
+            
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+
+        // Simulate OCR Processing
+        setInterval(() => {
+            const processingItems = document.querySelectorAll('.status-processing');
+            if (processingItems.length > 0 && Math.random() > 0.7) {
+                const randomItem = processingItems[Math.floor(Math.random() * processingItems.length)];
+                randomItem.classList.remove('status-processing');
+                randomItem.classList.add('status-completed');
+                randomItem.textContent = 'Completed';
+                showToast('OCR processing completed for a document', 'success');
+            }
+        }, 10000);
+
+        // Check role-based access
+        function checkRoleAccess() {
+            const userRole = document.getElementById('userRole').textContent;
+            const adminMenu = document.getElementById('adminMenu');
+            
+            if (userRole.includes('Admin')) {
+                adminMenu.style.display = 'block';
+            } else {
+                adminMenu.style.display = 'none';
+            }
+        }
+
+        // Initial role check
+        checkRoleAccess();
+
+        // Handle manual folio assignment (demo)
+        document.querySelectorAll('.document-card .material-icons').forEach(icon => {
+            if (icon.textContent === 'visibility') {
+                icon.addEventListener('click', function() {
+                    showToast('Opening document viewer...', 'info');
+                });
+            }
+        });
+
+        // Simulate real-time updates
+        setInterval(() => {
+            const statNumbers = document.querySelectorAll('.stat-number');
+            if (statNumbers.length > 0 && Math.random() > 0.8) {
+                const randomStat = statNumbers[Math.floor(Math.random() * statNumbers.length)];
+                const currentValue = parseInt(randomStat.textContent.replace(/[^0-9]/g, ''));
+                const newValue = currentValue + Math.floor(Math.random() * 10);
+                randomStat.textContent = newValue.toLocaleString();
+            }
+        }, 15000);
+
+        // Search form handler
+        const searchBtn = document.querySelector('#page-search .login-btn');
+        if (searchBtn) {
+            searchBtn.addEventListener('click', function() {
+                showToast('Searching documents...', 'info');
+                
+                // Simulate search results
+                setTimeout(() => {
+                    showToast('Found 12 matching documents', 'success');
+                }, 1500);
+            });
+        }
+    </script>
+</body>
+</html>
