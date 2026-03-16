@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
     <title>Microfiche DMS - Property Records Management</title>
     <!-- Material UI Icons -->
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
@@ -22,6 +22,7 @@
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             min-height: 100vh;
             color: #333;
+            overflow-x: hidden;
         }
 
         /* Login Page Styles */
@@ -191,6 +192,7 @@
             padding: 30px 20px;
             overflow-y: auto;
             transition: all 0.3s;
+            z-index: 100;
         }
 
         .sidebar-header {
@@ -292,6 +294,7 @@
         .main-content {
             margin-left: 280px;
             padding: 30px;
+            min-height: 100vh;
         }
 
         .page {
@@ -370,7 +373,7 @@
             color: #764ba2;
         }
 
-        /* Charts Container */
+        /* Charts Container - FIXED STRETCHING ISSUE */
         .charts-container {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
@@ -383,11 +386,31 @@
             border-radius: 15px;
             padding: 25px;
             box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            height: 400px; /* Fixed height to prevent stretching */
+            display: flex;
+            flex-direction: column;
         }
 
         .chart-card h3 {
             margin-bottom: 20px;
             color: #333;
+            flex-shrink: 0;
+        }
+
+        .chart-wrapper {
+            flex: 1;
+            position: relative;
+            width: 100%;
+            height: 300px; /* Fixed height for chart container */
+            min-height: 0;
+        }
+
+        .chart-wrapper canvas {
+            display: block;
+            width: 100% !important;
+            height: 100% !important;
+            max-width: 100%;
+            max-height: 100%;
         }
 
         /* Upload Area */
@@ -437,6 +460,8 @@
             justify-content: space-between;
             padding: 15px;
             border-bottom: 1px solid #f0f0f0;
+            gap: 15px;
+            flex-wrap: wrap;
         }
 
         .file-item:last-child {
@@ -447,6 +472,8 @@
             display: flex;
             align-items: center;
             gap: 15px;
+            flex: 1;
+            min-width: 200px;
         }
 
         .file-info .material-icons {
@@ -521,6 +548,7 @@
             margin-bottom: 15px;
             color: #666;
             font-size: 0.9rem;
+            flex-wrap: wrap;
         }
 
         .document-meta span {
@@ -547,6 +575,11 @@
             color: #856404;
         }
 
+        .status-pending {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
         /* Search Bar */
         .search-bar {
             background: white;
@@ -569,6 +602,7 @@
             border: none;
             outline: none;
             font-size: 1rem;
+            background: transparent;
         }
 
         .search-filters {
@@ -594,6 +628,14 @@
             border-color: #667eea;
         }
 
+        .filter-chip:hover {
+            background: #f0f0f0;
+        }
+
+        .filter-chip.active:hover {
+            background: #764ba2;
+        }
+
         /* Audit Log Table */
         .audit-table {
             background: white;
@@ -604,15 +646,26 @@
 
         .audit-row {
             display: grid;
-            grid-template-columns: 2fr 1fr 1fr 2fr 1fr;
+            grid-template-columns: 2fr 1fr 1fr 2fr 2fr;
             padding: 15px 20px;
             border-bottom: 1px solid #f0f0f0;
+            gap: 10px;
+        }
+
+        .audit-row:last-child {
+            border-bottom: none;
         }
 
         .audit-row.header {
             background: #f8f9fa;
             font-weight: 600;
             color: #666;
+            position: sticky;
+            top: 0;
+        }
+
+        .audit-row:hover:not(.header) {
+            background: #f8f9fa;
         }
 
         /* AI Images */
@@ -627,10 +680,42 @@
             background-position: center;
         }
 
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            margin-top: 30px;
+            gap: 5px;
+        }
+
+        .page-item {
+            padding: 8px 12px;
+            border: 1px solid #e0e0e0;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .page-item:hover {
+            background: #f0f0f0;
+        }
+
+        .page-item.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .page-item .material-icons {
+            font-size: 20px;
+            vertical-align: middle;
+        }
+
         /* Responsive */
         @media (max-width: 768px) {
             .sidebar {
                 transform: translateX(-100%);
+                width: 240px;
             }
             
             .sidebar.active {
@@ -651,6 +736,58 @@
             
             .charts-container {
                 grid-template-columns: 1fr;
+            }
+            
+            .chart-card {
+                height: 350px;
+            }
+            
+            .chart-wrapper {
+                height: 250px;
+            }
+            
+            .audit-row {
+                grid-template-columns: 1fr;
+                gap: 5px;
+            }
+            
+            .audit-row.header {
+                display: none;
+            }
+            
+            .audit-row {
+                border: 1px solid #f0f0f0;
+                margin-bottom: 10px;
+                border-radius: 5px;
+            }
+            
+            .file-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .progress-bar {
+                width: 100%;
+            }
+        }
+
+        /* Mobile Menu Toggle */
+        .menu-toggle {
+            display: none;
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1000;
+            background: white;
+            padding: 10px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+        }
+
+        @media (max-width: 768px) {
+            .menu-toggle {
+                display: block;
             }
         }
 
@@ -718,7 +855,7 @@
             right: 0;
             bottom: 0;
             background: rgba(0, 0, 0, 0.5);
-            z-index: 1000;
+            z-index: 2000;
             align-items: center;
             justify-content: center;
         }
@@ -735,6 +872,18 @@
             width: 90%;
             max-height: 80vh;
             overflow-y: auto;
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
         }
 
         .modal-header {
@@ -747,10 +896,32 @@
         .modal-close {
             cursor: pointer;
             color: #666;
+            transition: color 0.3s;
+        }
+
+        .modal-close:hover {
+            color: #333;
+        }
+
+        /* Fix for chart stretching - Force chart containers to maintain aspect ratio */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        canvas {
+            max-width: 100%;
+            max-height: 100%;
         }
     </style>
 </head>
 <body>
+    <!-- Mobile Menu Toggle -->
+    <div class="menu-toggle" id="menuToggle">
+        <span class="material-icons">menu</span>
+    </div>
+
     <!-- Login Page -->
     <div class="login-container" id="loginPage">
         <div class="login-card">
@@ -813,7 +984,7 @@
     <!-- Dashboard -->
     <div class="dashboard-container" id="dashboard">
         <!-- Sidebar -->
-        <div class="sidebar">
+        <div class="sidebar" id="sidebar">
             <div class="sidebar-header">
                 <span class="material-icons">description</span>
                 <h2>Microfiche<span>DMS</span></h2>
@@ -919,12 +1090,16 @@
                 <div class="charts-container">
                     <div class="chart-card">
                         <h3>Document Uploads (Last 30 Days)</h3>
-                        <canvas id="uploadsChart" style="width: 100%; height: 300px;"></canvas>
+                        <div class="chart-wrapper">
+                            <canvas id="uploadsChart"></canvas>
+                        </div>
                     </div>
                     
                     <div class="chart-card">
                         <h3>Document Status Distribution</h3>
-                        <canvas id="statusChart" style="width: 100%; height: 300px;"></canvas>
+                        <div class="chart-wrapper">
+                            <canvas id="statusChart"></canvas>
+                        </div>
                     </div>
                 </div>
 
@@ -1036,121 +1211,31 @@
                 
                 <div class="search-bar">
                     <span class="material-icons">search</span>
-                    <input type="text" placeholder="Search documents by name, uploader, or date...">
-                    <span class="material-icons">filter_list</span>
+                    <input type="text" placeholder="Search documents by name, uploader, or date..." id="documentSearch">
+                    <span class="material-icons" id="filterBtn">filter_list</span>
                 </div>
                 
-                <div class="search-filters">
-                    <span class="filter-chip active">All</span>
-                    <span class="filter-chip">Completed</span>
-                    <span class="filter-chip">Processing</span>
-                    <span class="filter-chip">Pending</span>
-                    <span class="filter-chip">Last 7 days</span>
-                    <span class="filter-chip">Last 30 days</span>
+                <div class="search-filters" id="filterContainer">
+                    <span class="filter-chip active" data-filter="all">All</span>
+                    <span class="filter-chip" data-filter="completed">Completed</span>
+                    <span class="filter-chip" data-filter="processing">Processing</span>
+                    <span class="filter-chip" data-filter="pending">Pending</span>
+                    <span class="filter-chip" data-filter="week">Last 7 days</span>
+                    <span class="filter-chip" data-filter="month">Last 30 days</span>
                 </div>
                 
-                <div class="documents-grid">
-                    <div class="document-card">
-                        <div class="document-preview" style="background-image: url('https://images.unsplash.com/photo-1586959147878-c4d8f5f6b5b8?w=400&q=80');"></div>
-                        <div class="document-info">
-                            <h4>Property Record #12345</h4>
-                            <div class="document-meta">
-                                <span><span class="material-icons">calendar_today</span> 2024-01-15</span>
-                                <span><span class="material-icons">person</span> John Doe</span>
-                            </div>
-                            <div style="display: flex; justify-content: space-between; align-items: center;">
-                                <span class="status-badge status-completed">Completed</span>
-                                <span style="color: #667eea; cursor: pointer;">View →</span>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="document-card">
-                        <div class="document-preview" style="background-image: url('https://images.unsplash.com/photo-1586959147878-c4d8f5f6b5b9?w=400&q=80');"></div>
-                        <div class="document-info">
-                            <h4>Deed of Trust #67890</h4>
-                            <div class="document-meta">
-                                <span><span class="material-icons">calendar_today</span> 2024-01-14</span>
-                                <span><span class="material-icons">person</span> Jane Smith</span>
-                            </div>
-                            <div style="display: flex; justify-content: space-between; align-items: center;">
-                                <span class="status-badge status-processing">Processing</span>
-                                <span style="color: #667eea; cursor: pointer;">View →</span>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="document-card">
-                        <div class="document-preview" style="background-image: url('https://images.unsplash.com/photo-1586959147878-c4d8f5f6b5c0?w=400&q=80');"></div>
-                        <div class="document-info">
-                            <h4>Title Search #54321</h4>
-                            <div class="document-meta">
-                                <span><span class="material-icons">calendar_today</span> 2024-01-13</span>
-                                <span><span class="material-icons">person</span> Bob Wilson</span>
-                            </div>
-                            <div style="display: flex; justify-content: space-between; align-items: center;">
-                                <span class="status-badge status-completed">Completed</span>
-                                <span style="color: #667eea; cursor: pointer;">View →</span>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="document-card">
-                        <div class="document-preview" style="background-image: url('https://images.unsplash.com/photo-1586959147878-c4d8f5f6b5c1?w=400&q=80');"></div>
-                        <div class="document-info">
-                            <h4>Mortgage Document #98765</h4>
-                            <div class="document-meta">
-                                <span><span class="material-icons">calendar_today</span> 2024-01-12</span>
-                                <span><span class="material-icons">person</span> Alice Brown</span>
-                            </div>
-                            <div style="display: flex; justify-content: space-between; align-items: center;">
-                                <span class="status-badge status-completed">Completed</span>
-                                <span style="color: #667eea; cursor: pointer;">View →</span>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="document-card">
-                        <div class="document-preview" style="background-image: url('https://images.unsplash.com/photo-1586959147878-c4d8f5f6b5c2?w=400&q=80');"></div>
-                        <div class="document-info">
-                            <h4>Property Assessment #45678</h4>
-                            <div class="document-meta">
-                                <span><span class="material-icons">calendar_today</span> 2024-01-11</span>
-                                <span><span class="material-icons">person</span> Charlie Davis</span>
-                            </div>
-                            <div style="display: flex; justify-content: space-between; align-items: center;">
-                                <span class="status-badge status-processing">Processing</span>
-                                <span style="color: #667eea; cursor: pointer;">View →</span>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="document-card">
-                        <div class="document-preview" style="background-image: url('https://images.unsplash.com/photo-1586959147878-c4d8f5f6b5c3?w=400&q=80');"></div>
-                        <div class="document-info">
-                            <h4>Land Title #34567</h4>
-                            <div class="document-meta">
-                                <span><span class="material-icons">calendar_today</span> 2024-01-10</span>
-                                <span><span class="material-icons">person</span> Eve White</span>
-                            </div>
-                            <div style="display: flex; justify-content: space-between; align-items: center;">
-                                <span class="status-badge status-completed">Completed</span>
-                                <span style="color: #667eea; cursor: pointer;">View →</span>
-                            </div>
-                        </div>
-                    </div>
+                <div class="documents-grid" id="documentsGrid">
+                    <!-- Documents will be loaded here -->
                 </div>
                 
-                <div style="display: flex; justify-content: center; margin-top: 30px;">
-                    <div style="display: flex; gap: 10px;">
-                        <span class="material-icons" style="cursor: pointer;">chevron_left</span>
-                        <span style="padding: 8px 12px; background: #667eea; color: white; border-radius: 5px;">1</span>
-                        <span style="padding: 8px 12px; cursor: pointer;">2</span>
-                        <span style="padding: 8px 12px; cursor: pointer;">3</span>
-                        <span style="padding: 8px 12px; cursor: pointer;">4</span>
-                        <span style="padding: 8px 12px; cursor: pointer;">5</span>
-                        <span class="material-icons" style="cursor: pointer;">chevron_right</span>
-                    </div>
+                <div class="pagination" id="pagination">
+                    <span class="page-item"><span class="material-icons">chevron_left</span></span>
+                    <span class="page-item active">1</span>
+                    <span class="page-item">2</span>
+                    <span class="page-item">3</span>
+                    <span class="page-item">4</span>
+                    <span class="page-item">5</span>
+                    <span class="page-item"><span class="material-icons">chevron_right</span></span>
                 </div>
             </div>
 
@@ -1159,49 +1244,49 @@
                 <h1 style="margin-bottom: 30px;">Advanced Search</h1>
                 
                 <div class="chart-card">
-                    <div style="display: flex; gap: 20px; margin-bottom: 20px;">
-                        <div class="form-group" style="flex: 2;">
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 20px;">
+                        <div class="form-group">
                             <label>Search Type</label>
-                            <select>
-                                <option>Pages (by Folio/OCR)</option>
-                                <option>Documents (by Metadata)</option>
+                            <select id="searchType">
+                                <option value="pages">Pages (by Folio/OCR)</option>
+                                <option value="documents">Documents (by Metadata)</option>
                             </select>
                         </div>
-                        <div class="form-group" style="flex: 3;">
+                        <div class="form-group" style="grid-column: span 2;">
                             <label>Search Query</label>
-                            <input type="text" placeholder="Enter folio number, text, or document name...">
+                            <input type="text" id="searchQuery" placeholder="Enter folio number, text, or document name...">
                         </div>
                     </div>
                     
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px;">
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px;" id="searchFilters">
                         <div class="form-group">
                             <label>Folio Number</label>
-                            <input type="text" placeholder="e.g., F12345">
+                            <input type="text" id="folioNumber" placeholder="e.g., F12345">
                         </div>
                         <div class="form-group">
                             <label>Folio Range</label>
-                            <input type="text" placeholder="e.g., 1000-2000">
+                            <input type="text" id="folioRange" placeholder="e.g., 1000-2000">
                         </div>
                         <div class="form-group">
                             <label>Start Date</label>
-                            <input type="date">
+                            <input type="date" id="startDate">
                         </div>
                         <div class="form-group">
                             <label>End Date</label>
-                            <input type="date">
+                            <input type="date" id="endDate">
                         </div>
                     </div>
                     
-                    <button class="login-btn" style="width: auto; padding: 12px 30px;">
+                    <button class="login-btn" style="width: auto; padding: 12px 30px;" id="searchBtn">
                         <span class="material-icons" style="vertical-align: middle; margin-right: 8px;">search</span>
                         Search
                     </button>
                 </div>
                 
-                <div style="margin-top: 30px;">
-                    <h3 style="margin-bottom: 20px;">Search Results (12 found)</h3>
+                <div style="margin-top: 30px;" id="searchResults">
+                    <h3 style="margin-bottom: 20px;">Search Results (<span id="resultCount">12</span> found)</h3>
                     
-                    <div class="audit-table">
+                    <div class="audit-table" id="resultsTable">
                         <div class="audit-row header">
                             <div>Document</div>
                             <div>Page</div>
@@ -1251,11 +1336,11 @@
                 
                 <div class="search-bar" style="margin-bottom: 20px;">
                     <span class="material-icons">search</span>
-                    <input type="text" placeholder="Search audit logs...">
-                    <span class="material-icons">filter_list</span>
+                    <input type="text" id="auditSearch" placeholder="Search audit logs...">
+                    <span class="material-icons" id="auditFilter">filter_list</span>
                 </div>
                 
-                <div class="audit-table">
+                <div class="audit-table" id="auditLogs">
                     <div class="audit-row header">
                         <div>Timestamp</div>
                         <div>User</div>
@@ -1318,11 +1403,15 @@
             <div class="page" id="page-admin">
                 <h1 style="margin-bottom: 30px;">User Management</h1>
                 
-                <div style="display: flex; justify-content: space-between; margin-bottom: 20px;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
                     <button class="login-btn" style="width: auto; padding: 10px 20px;" id="addUserBtn">
                         <span class="material-icons" style="vertical-align: middle; margin-right: 8px;">add</span>
                         Add User
                     </button>
+                    <div class="search-bar" style="margin-bottom: 0; width: 300px;">
+                        <span class="material-icons">search</span>
+                        <input type="text" id="userSearch" placeholder="Search users...">
+                    </div>
                 </div>
                 
                 <div class="audit-table">
@@ -1403,35 +1492,35 @@
             <form id="addUserForm">
                 <div class="form-group">
                     <label>Username</label>
-                    <input type="text" placeholder="Enter username">
+                    <input type="text" placeholder="Enter username" id="newUsername">
                 </div>
                 
                 <div class="form-group">
                     <label>First Name</label>
-                    <input type="text" placeholder="Enter first name">
+                    <input type="text" placeholder="Enter first name" id="firstName">
                 </div>
                 
                 <div class="form-group">
                     <label>Last Name</label>
-                    <input type="text" placeholder="Enter last name">
+                    <input type="text" placeholder="Enter last name" id="lastName">
                 </div>
                 
                 <div class="form-group">
                     <label>Email</label>
-                    <input type="email" placeholder="Enter email">
+                    <input type="email" placeholder="Enter email" id="email">
                 </div>
                 
                 <div class="form-group">
                     <label>Password</label>
-                    <input type="password" placeholder="Enter password">
+                    <input type="password" placeholder="Enter password" id="newPassword">
                 </div>
                 
                 <div class="form-group">
                     <label>Role</label>
-                    <select>
-                        <option>Admin</option>
-                        <option>Staff</option>
-                        <option>Viewer</option>
+                    <select id="userRole">
+                        <option value="admin">Admin</option>
+                        <option value="staff">Staff</option>
+                        <option value="viewer">Viewer</option>
                     </select>
                 </div>
                 
@@ -1441,12 +1530,23 @@
     </div>
 
     <script>
-        // Chart Initialization
-        document.addEventListener('DOMContentLoaded', function() {
-            // Uploads Chart
+        // Chart Instances
+        let uploadsChartInstance = null;
+        let statusChartInstance = null;
+
+        // Chart Initialization - FIXED STRETCHING ISSUE
+        function initCharts() {
+            // Destroy existing charts if they exist
+            if (uploadsChartInstance) {
+                uploadsChartInstance.destroy();
+            }
+            if (statusChartInstance) {
+                statusChartInstance.destroy();
+            }
+
             const uploadsCtx = document.getElementById('uploadsChart')?.getContext('2d');
             if (uploadsCtx) {
-                new Chart(uploadsCtx, {
+                uploadsChartInstance = new Chart(uploadsCtx, {
                     type: 'line',
                     data: {
                         labels: ['Jan 1', 'Jan 5', 'Jan 10', 'Jan 15', 'Jan 20', 'Jan 25', 'Jan 30'],
@@ -1456,7 +1556,11 @@
                             borderColor: '#667eea',
                             backgroundColor: 'rgba(102, 126, 234, 0.1)',
                             tension: 0.4,
-                            fill: true
+                            fill: true,
+                            pointBackgroundColor: '#667eea',
+                            pointBorderColor: '#fff',
+                            pointBorderWidth: 2,
+                            pointRadius: 4
                         }]
                     },
                     options: {
@@ -1465,6 +1569,13 @@
                         plugins: {
                             legend: {
                                 display: false
+                            },
+                            tooltip: {
+                                backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                                titleColor: '#fff',
+                                bodyColor: '#fff',
+                                borderColor: '#667eea',
+                                borderWidth: 1
                             }
                         },
                         scales: {
@@ -1472,7 +1583,11 @@
                                 beginAtZero: true,
                                 grid: {
                                     display: true,
-                                    color: 'rgba(0, 0, 0, 0.05)'
+                                    color: 'rgba(0, 0, 0, 0.05)',
+                                    drawBorder: false
+                                },
+                                ticks: {
+                                    stepSize: 50
                                 }
                             },
                             x: {
@@ -1480,22 +1595,30 @@
                                     display: false
                                 }
                             }
+                        },
+                        layout: {
+                            padding: {
+                                top: 10,
+                                bottom: 10,
+                                left: 10,
+                                right: 10
+                            }
                         }
                     }
                 });
             }
 
-            // Status Chart
             const statusCtx = document.getElementById('statusChart')?.getContext('2d');
             if (statusCtx) {
-                new Chart(statusCtx, {
+                statusChartInstance = new Chart(statusCtx, {
                     type: 'doughnut',
                     data: {
                         labels: ['Completed', 'Processing', 'Pending'],
                         datasets: [{
                             data: [98765, 1234, 5678],
                             backgroundColor: ['#28a745', '#ffc107', '#dc3545'],
-                            borderWidth: 0
+                            borderWidth: 0,
+                            hoverOffset: 4
                         }]
                     },
                     options: {
@@ -1503,12 +1626,40 @@
                         maintainAspectRatio: false,
                         plugins: {
                             legend: {
-                                position: 'bottom'
+                                position: 'bottom',
+                                labels: {
+                                    usePointStyle: true,
+                                    padding: 20
+                                }
+                            },
+                            tooltip: {
+                                backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                                titleColor: '#fff',
+                                bodyColor: '#fff'
+                            }
+                        },
+                        cutout: '70%',
+                        layout: {
+                            padding: {
+                                top: 20,
+                                bottom: 20
                             }
                         }
                     }
                 });
             }
+        }
+
+        // Initialize charts when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            initCharts();
+        });
+
+        // Reinitialize charts on window resize with debounce
+        let resizeTimeout;
+        window.addEventListener('resize', function() {
+            clearTimeout(resizeTimeout);
+            resizeTimeout = setTimeout(initCharts, 250);
         });
 
         // Login Form Handler
@@ -1556,18 +1707,122 @@
                 document.getElementById('loginPage').style.display = 'none';
                 document.getElementById('dashboard').classList.add('active');
                 
+                // Reinitialize charts after dashboard is visible
+                setTimeout(initCharts, 100);
+                
                 // Show success toast
                 showToast('Login successful! Welcome to Microfiche DMS', 'success');
+                
+                // Load documents
+                loadDocuments();
             } else {
                 showToast('Invalid credentials. Please try again.', 'error');
             }
         });
+
+        // Load Documents
+        function loadDocuments() {
+            const documentsGrid = document.getElementById('documentsGrid');
+            if (!documentsGrid) return;
+            
+            const documents = [
+                {
+                    id: 1,
+                    title: 'Property Record #12345',
+                    date: '2024-01-15',
+                    uploader: 'John Doe',
+                    status: 'completed',
+                    image: 'https://images.unsplash.com/photo-1586959147878-c4d8f5f6b5b5?w=400&q=80',
+                    pages: 35
+                },
+                {
+                    id: 2,
+                    title: 'Deed of Trust #67890',
+                    date: '2024-01-14',
+                    uploader: 'Jane Smith',
+                    status: 'processing',
+                    image: 'https://images.unsplash.com/photo-1586959147878-c4d8f5f6b5b6?w=400&q=80',
+                    pages: 28
+                },
+                {
+                    id: 3,
+                    title: 'Title Search #54321',
+                    date: '2024-01-13',
+                    uploader: 'Bob Wilson',
+                    status: 'completed',
+                    image: 'https://images.unsplash.com/photo-1586959147878-c4d8f5f6b5b7?w=400&q=80',
+                    pages: 42
+                },
+                {
+                    id: 4,
+                    title: 'Mortgage Document #98765',
+                    date: '2024-01-12',
+                    uploader: 'Alice Brown',
+                    status: 'completed',
+                    image: 'https://images.unsplash.com/photo-1586959147878-c4d8f5f6b5b8?w=400&q=80',
+                    pages: 31
+                },
+                {
+                    id: 5,
+                    title: 'Property Assessment #45678',
+                    date: '2024-01-11',
+                    uploader: 'Charlie Davis',
+                    status: 'processing',
+                    image: 'https://images.unsplash.com/photo-1586959147878-c4d8f5f6b5b9?w=400&q=80',
+                    pages: 24
+                },
+                {
+                    id: 6,
+                    title: 'Land Title #34567',
+                    date: '2024-01-10',
+                    uploader: 'Eve White',
+                    status: 'completed',
+                    image: 'https://images.unsplash.com/photo-1586959147878-c4d8f5f6b5c0?w=400&q=80',
+                    pages: 38
+                }
+            ];
+            
+            documentsGrid.innerHTML = documents.map(doc => `
+                <div class="document-card">
+                    <div class="document-preview" style="background-image: url('${doc.image}');"></div>
+                    <div class="document-info">
+                        <h4>${doc.title}</h4>
+                        <div class="document-meta">
+                            <span><span class="material-icons">calendar_today</span> ${doc.date}</span>
+                            <span><span class="material-icons">person</span> ${doc.uploader}</span>
+                            <span><span class="material-icons">description</span> ${doc.pages} pages</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span class="status-badge status-${doc.status}">${doc.status.charAt(0).toUpperCase() + doc.status.slice(1)}</span>
+                            <span style="color: #667eea; cursor: pointer;" onclick="showToast('Opening document ${doc.title}', 'info')">View →</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
 
         // Logout Handler
         document.getElementById('logoutBtn').addEventListener('click', function() {
             document.getElementById('dashboard').classList.remove('active');
             document.getElementById('loginPage').style.display = 'flex';
             showToast('Logged out successfully', 'info');
+        });
+
+        // Mobile Menu Toggle
+        const menuToggle = document.getElementById('menuToggle');
+        const sidebar = document.getElementById('sidebar');
+
+        menuToggle.addEventListener('click', function() {
+            sidebar.classList.toggle('active');
+        });
+
+        // Close sidebar when clicking on a nav link (mobile)
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', function() {
+                if (window.innerWidth <= 768) {
+                    sidebar.classList.remove('active');
+                }
+            });
         });
 
         // Navigation
@@ -1586,6 +1841,11 @@
                 // Show corresponding page
                 const pageId = this.getAttribute('data-page');
                 document.getElementById(`page-${pageId}`).classList.add('active');
+                
+                // Reinitialize charts when dashboard page is shown
+                if (pageId === 'dashboard') {
+                    setTimeout(initCharts, 100);
+                }
             });
         });
 
@@ -1593,32 +1853,36 @@
         const dropzone = document.getElementById('dropzone');
         const fileInput = document.getElementById('fileInput');
 
-        dropzone.addEventListener('click', () => fileInput.click());
-        
-        dropzone.addEventListener('dragover', (e) => {
-            e.preventDefault();
-            dropzone.style.borderColor = '#667eea';
-            dropzone.style.background = 'rgba(102, 126, 234, 0.05)';
-        });
-
-        dropzone.addEventListener('dragleave', (e) => {
-            e.preventDefault();
-            dropzone.style.borderColor = '#ccc';
-            dropzone.style.background = 'white';
-        });
-
-        dropzone.addEventListener('drop', (e) => {
-            e.preventDefault();
-            dropzone.style.borderColor = '#ccc';
-            dropzone.style.background = 'white';
+        if (dropzone) {
+            dropzone.addEventListener('click', () => fileInput.click());
             
-            const files = e.dataTransfer.files;
-            handleFiles(files);
-        });
+            dropzone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropzone.style.borderColor = '#667eea';
+                dropzone.style.background = 'rgba(102, 126, 234, 0.05)';
+            });
 
-        fileInput.addEventListener('change', (e) => {
-            handleFiles(e.target.files);
-        });
+            dropzone.addEventListener('dragleave', (e) => {
+                e.preventDefault();
+                dropzone.style.borderColor = '#ccc';
+                dropzone.style.background = 'white';
+            });
+
+            dropzone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropzone.style.borderColor = '#ccc';
+                dropzone.style.background = 'white';
+                
+                const files = e.dataTransfer.files;
+                handleFiles(files);
+            });
+        }
+
+        if (fileInput) {
+            fileInput.addEventListener('change', (e) => {
+                handleFiles(e.target.files);
+            });
+        }
 
         function handleFiles(files) {
             const queue = document.getElementById('uploadQueue');
@@ -1647,15 +1911,23 @@
                     let progress = 0;
                     const interval = setInterval(() => {
                         progress += 10;
-                        fileItem.querySelector('.progress-fill').style.width = progress + '%';
+                        const progressFill = fileItem.querySelector('.progress-fill');
+                        if (progressFill) {
+                            progressFill.style.width = progress + '%';
+                        }
                         
                         if (progress >= 100) {
                             clearInterval(interval);
-                            fileItem.querySelector('.material-icons:last-child').style.color = '#28a745';
-                            fileItem.querySelector('.material-icons:last-child').textContent = 'check_circle';
+                            const statusIcon = fileItem.querySelector('.material-icons:last-child');
+                            if (statusIcon) {
+                                statusIcon.style.color = '#28a745';
+                                statusIcon.textContent = 'check_circle';
+                            }
                             showToast(`Uploaded: ${file.name}`, 'success');
                         }
                     }, 500);
+                } else {
+                    showToast(`File ${file.name} is not a PDF`, 'error');
                 }
             });
             
@@ -1668,6 +1940,11 @@
             chip.addEventListener('click', function() {
                 filterChips.forEach(c => c.classList.remove('active'));
                 this.classList.add('active');
+                
+                const filter = this.getAttribute('data-filter');
+                if (filter) {
+                    showToast(`Filtering by: ${filter}`, 'info');
+                }
             });
         });
 
@@ -1682,9 +1959,11 @@
             });
         }
 
-        closeModal.addEventListener('click', () => {
-            modal.classList.remove('active');
-        });
+        if (closeModal) {
+            closeModal.addEventListener('click', () => {
+                modal.classList.remove('active');
+            });
+        }
 
         window.addEventListener('click', (e) => {
             if (e.target === modal) {
@@ -1692,20 +1971,139 @@
             }
         });
 
+        // Add User Form
+        const addUserForm = document.getElementById('addUserForm');
+        if (addUserForm) {
+            addUserForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                showToast('User created successfully!', 'success');
+                modal.classList.remove('active');
+                this.reset();
+            });
+        }
+
         // Toast Notification System
         function showToast(message, type = 'info') {
-            const toast = document.createElement('div');
-            toast.className = `toast ${type}`;
-            toast.innerHTML = `
-                <span class="material-icons">${type === 'success' ? 'check_circle' : type === 'error' ? 'error' : 'info'}</span>
+            const toast = document.getElementById('toast');
+            if (toast) {
+                toast.remove();
+            }
+            
+            const newToast = document.createElement('div');
+            newToast.className = `toast ${type}`;
+            newToast.id = 'toast';
+            
+            let icon = 'info';
+            if (type === 'success') icon = 'check_circle';
+            if (type === 'error') icon = 'error';
+            
+            newToast.innerHTML = `
+                <span class="material-icons">${icon}</span>
                 <span>${message}</span>
             `;
             
-            document.body.appendChild(toast);
+            document.body.appendChild(newToast);
             
             setTimeout(() => {
-                toast.remove();
+                const toastElement = document.getElementById('toast');
+                if (toastElement) {
+                    toastElement.remove();
+                }
             }, 3000);
+        }
+
+        // Search Button Handler
+        const searchBtn = document.getElementById('searchBtn');
+        if (searchBtn) {
+            searchBtn.addEventListener('click', function() {
+                const query = document.getElementById('searchQuery')?.value;
+                const searchType = document.getElementById('searchType')?.value;
+                
+                showToast(`Searching ${searchType} for: ${query || 'all documents'}`, 'info');
+                
+                // Simulate search results
+                setTimeout(() => {
+                    document.getElementById('resultCount').textContent = '12';
+                    showToast('Found 12 matching documents', 'success');
+                }, 1500);
+            });
+        }
+
+        // Document Search
+        const documentSearch = document.getElementById('documentSearch');
+        if (documentSearch) {
+            documentSearch.addEventListener('input', function(e) {
+                const searchTerm = e.target.value.toLowerCase();
+                const documents = document.querySelectorAll('#documentsGrid .document-card');
+                
+                documents.forEach(doc => {
+                    const title = doc.querySelector('h4')?.textContent.toLowerCase() || '';
+                    if (title.includes(searchTerm)) {
+                        doc.style.display = 'block';
+                    } else {
+                        doc.style.display = 'none';
+                    }
+                });
+                
+                showToast(`Found ${Array.from(documents).filter(d => d.style.display !== 'none').length} documents`, 'info');
+            });
+        }
+
+        // Audit Log Search
+        const auditSearch = document.getElementById('auditSearch');
+        if (auditSearch) {
+            auditSearch.addEventListener('input', function(e) {
+                const searchTerm = e.target.value.toLowerCase();
+                const rows = document.querySelectorAll('#auditLogs .audit-row:not(.header)');
+                
+                rows.forEach(row => {
+                    const text = row.textContent.toLowerCase();
+                    if (text.includes(searchTerm)) {
+                        row.style.display = 'grid';
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+            });
+        }
+
+        // User Search
+        const userSearch = document.getElementById('userSearch');
+        if (userSearch) {
+            userSearch.addEventListener('input', function(e) {
+                const searchTerm = e.target.value.toLowerCase();
+                const rows = document.querySelectorAll('#page-admin .audit-row:not(.header)');
+                
+                rows.forEach(row => {
+                    const text = row.textContent.toLowerCase();
+                    if (text.includes(searchTerm)) {
+                        row.style.display = 'grid';
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+            });
+        }
+
+        // Pagination
+        document.querySelectorAll('.page-item').forEach(item => {
+            item.addEventListener('click', function() {
+                if (!this.classList.contains('active') && !this.querySelector('.material-icons')) {
+                    document.querySelectorAll('.page-item').forEach(p => p.classList.remove('active'));
+                    this.classList.add('active');
+                    showToast(`Loading page ${this.textContent}`, 'info');
+                }
+            });
+        });
+
+        // Filter button
+        const filterBtn = document.getElementById('filterBtn');
+        const filterContainer = document.getElementById('filterContainer');
+        
+        if (filterBtn && filterContainer) {
+            filterBtn.addEventListener('click', () => {
+                filterContainer.style.display = filterContainer.style.display === 'none' ? 'flex' : 'none';
+            });
         }
 
         // Simulate OCR Processing
@@ -1720,30 +2118,6 @@
             }
         }, 10000);
 
-        // Check role-based access
-        function checkRoleAccess() {
-            const userRole = document.getElementById('userRole').textContent;
-            const adminMenu = document.getElementById('adminMenu');
-            
-            if (userRole.includes('Admin')) {
-                adminMenu.style.display = 'block';
-            } else {
-                adminMenu.style.display = 'none';
-            }
-        }
-
-        // Initial role check
-        checkRoleAccess();
-
-        // Handle manual folio assignment (demo)
-        document.querySelectorAll('.document-card .material-icons').forEach(icon => {
-            if (icon.textContent === 'visibility') {
-                icon.addEventListener('click', function() {
-                    showToast('Opening document viewer...', 'info');
-                });
-            }
-        });
-
         // Simulate real-time updates
         setInterval(() => {
             const statNumbers = document.querySelectorAll('.stat-number');
@@ -1755,18 +2129,38 @@
             }
         }, 15000);
 
-        // Search form handler
-        const searchBtn = document.querySelector('#page-search .login-btn');
-        if (searchBtn) {
-            searchBtn.addEventListener('click', function() {
-                showToast('Searching documents...', 'info');
-                
-                // Simulate search results
-                setTimeout(() => {
-                    showToast('Found 12 matching documents', 'success');
-                }, 1500);
+        // Initialize tooltips and other interactive elements
+        document.querySelectorAll('[title]').forEach(el => {
+            el.addEventListener('mouseenter', (e) => {
+                // Custom tooltip implementation if needed
             });
-        }
+        });
+
+        // Prevent default form submissions
+        document.querySelectorAll('form').forEach(form => {
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+            });
+        });
+
+        // Handle window focus/blur for real-time updates
+        let isTabActive = true;
+        window.addEventListener('focus', () => {
+            isTabActive = true;
+        });
+        window.addEventListener('blur', () => {
+            isTabActive = false;
+        });
+
+        // Export functionality (simulated)
+        document.querySelectorAll('.export-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                showToast('Exporting data...', 'info');
+                setTimeout(() => {
+                    showToast('Export completed', 'success');
+                }, 2000);
+            });
+        });
     </script>
 </body>
 </html>
